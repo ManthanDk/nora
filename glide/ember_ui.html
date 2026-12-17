@@ -1,0 +1,130 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<style>
+  @property --a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  :root { --ink:#efe6da; --dim:#8d8176; --bg:#0b090a; --line:#261519; --amber:#ff5b7e; }
+  * { box-sizing:border-box; margin:0; user-select:none; }
+  html,body { background:var(--bg); font:13px "Segoe UI Variable Text","Segoe UI",sans-serif; color:var(--ink); overflow:hidden; }
+  #wrap { padding:0; }
+  #panel { position:relative; background:var(--bg); border-radius:22px; padding:8px 14px; }
+  /* a soft ember light that travels the edge in a loop */
+  #panel::before { content:""; position:absolute; inset:4px; border-radius:18px; pointer-events:none;
+    background:conic-gradient(from var(--a), rgba(255,80,115,0) 0%, rgba(255,90,125,0) 52%, rgba(255,105,140,.5) 74%, rgba(255,215,225,.95) 86%, rgba(255,80,115,0) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:run 4.5s linear infinite; }
+  #panel::before { padding:1.5px; }
+  #set { animation:fadein .25s ease-out; }
+  @keyframes fadein { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+  @keyframes run { to { --a:360deg; } }
+  #panel { transform-origin:50% 0; }
+  @keyframes drop { from { opacity:0; transform:translateY(-30px) scale(.7,.45); } to { opacity:1; transform:none; } }
+  @keyframes lift { to { opacity:0; transform:translateY(-24px) scale(.72,.5); } }
+  .row { display:flex; align-items:center; gap:6px; }
+  #q { flex:1; background:transparent; border:0; outline:0; color:var(--ink); font:inherit; font-size:14px; padding:7px 8px; user-select:text; }
+  #q::placeholder { color:var(--dim); }
+  .ic { width:30px; height:30px; border-radius:50%; border:0; background:transparent; color:var(--dim); cursor:pointer; font:15px "Segoe Fluent Icons"; }
+  .ic:hover { background:#1b1115; color:var(--ink); } .ic.on { color:var(--amber); }
+  .ic.red { color:#ff4a4a; background:#2a0f10; box-shadow:0 0 10px #ff4a4a66; transition:all .2s; }
+  #stat { margin:2px 8px 0; color:var(--amber); font-size:12px; min-height:16px; }
+  #log { margin:2px 8px; color:var(--dim); font-size:11.5px; line-height:1.55; max-height:64px; overflow:hidden; }
+  #steps { display:none; margin:4px 8px 2px; font-size:12px; line-height:1.7; }
+  #steps b { display:block; color:var(--ink); font-weight:500; margin-bottom:2px; }
+  #steps .done { color:#789a7e; text-decoration:line-through; } #steps .doing { color:#ffecbe; } #steps .todo { color:#b9a99f; } #steps .failed { color:#ff7878; }
+  #ask { display:none; margin:8px 6px 2px; padding-top:8px; border-top:1px solid var(--line); }
+  #ask p { margin-bottom:8px; }
+  .btn { border:0; border-radius:99px; padding:6px 16px; margin-right:6px; font:inherit; cursor:pointer; color:#fff; background:#c9254f; }
+  .btn.quiet { background:#1d1418; color:var(--ink); }
+  #set { display:none; margin-top:8px; padding-top:10px; border-top:1px solid var(--line); }
+  #set { max-height:330px; overflow-y:auto; overflow-x:hidden; padding-right:6px; scrollbar-width:thin; scrollbar-color:#555 transparent; }  /* long settings scroll, so Quit is always reachable */
+  #set h3 { font-size:15px; font-weight:500; margin:0 0 10px 4px; display:flex; align-items:center; gap:6px; }
+  .f { margin:0 4px 11px; } .f > label { display:block; color:var(--dim); font-size:12px; margin-bottom:4px; }
+  .sw { display:flex; align-items:center; justify-content:space-between; margin:0 4px 11px; cursor:pointer; }
+  #ckey { flex:1; min-width:0; background:#140d10 !important; color:#f4e9ec !important; -webkit-text-fill-color:#f4e9ec; border:1px solid var(--line); border-radius:10px; padding:7px 8px; font:inherit; outline:0; color-scheme:dark; }
+  #ckey::placeholder { color:var(--dim); -webkit-text-fill-color:var(--dim); } #ckey:focus { border-color:#d63a62; }
+  select { width:100%; background:#140d10; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font:inherit; }
+  small { color:var(--dim); font-size:11px; display:block; margin:6px 4px 0; }
+  input[type=checkbox] { accent-color:#d63a62; width:16px; height:16px; }
+  #wakeword { flex:1; min-width:0; background:#140d10; color:#f4e9ec; border:1px solid var(--line); border-radius:10px; padding:7px 8px; font:inherit; outline:0; user-select:text; }
+  #wakeword:focus { border-color:#d63a62; }
+  .quit { margin:4px 4px 0; background:#2a1218; color:#ffb0c0; }
+</style>
+<div id="wrap"><div id="panel">
+  <div id="main">
+    <div class="row">
+      <input id="q" placeholder="Ask Ember to do anything" autocomplete="off">
+      <button class="ic" id="mic" title="Listen">&#xE720;</button>
+      <button class="ic" id="stop" title="Stop Ember">&#xE71A;</button>
+      <button class="ic" id="gear" title="Settings">&#xE713;</button>
+    </div>
+    <div id="stat"></div>
+    <div id="steps"></div>
+    <div id="log"></div>
+    <div id="ask"><p id="asktxt"></p><button class="btn" id="yes">Allow</button><button class="btn quiet" id="no">Don't allow</button></div>
+  </div>
+  <div id="set">
+    <button class="btn quit" id="quit">Quit Ember</button>
+    <div class="f"><label>Model (runs on this computer)</label><select id="model"></select></div>
+    <div class="f"><label>Shine on the ball</label><select id="sheen"></select></div>
+    <label class="sw">Ember speaks <input type="checkbox" id="speak" checked></label>
+    <div class="f"><label>Wake word (what she answers to)</label>
+      <div class="row"><input id="wakeword" maxlength="14" spellcheck="false" autocomplete="off"><button class="btn" id="wsave" style="margin:0">Save</button></div></div>
+    <label class="sw">Hey Ember (mic always on) <input type="checkbox" id="wake" checked></label>
+    <label class="sw">Let me talk over her (headphones work best) <input type="checkbox" id="barge"></label>
+    <label class="sw">Stay with me (keep listening after a task) <input type="checkbox" id="stay" checked></label>
+    <label class="sw">Let an AI assistant talk to me (off by default) <input type="checkbox" id="agent"></label>
+    <label class="sw">Live: use my real mouse and keyboard <input type="checkbox" id="live" checked></label>
+    <div class="f"><label>Claude for hard tasks (optional, off by default)</label>
+      <select id="cmodel"><option value="claude-haiku-5-5" selected>Haiku 5.5 - cheapest and fastest (recommended)</option><option value="claude-sonnet-5-5">Sonnet 5.5 - balanced</option><option value="claude-opus-5-5">Opus 5.5 - smartest, costs the most</option></select>
+      <div class="row" style="margin-top:7px"><input id="ckey" type="password" placeholder="Paste your Anthropic API key" autocomplete="off" spellcheck="false"><button class="btn" id="cbtn" style="margin:0;flex:none">Connect</button></div>
+    </div>
+    <button class="btn quiet" id="offline" style="margin:2px 4px 8px">Download the offline model (about 5 GB)</button>
+    <small id="cmsg">You use your own key and pay Anthropic only for what you use. Tip: make a separate key for Ember with a low spend limit. When connected, your requests and screenshots go to Anthropic for hard tasks. Your key stays on this PC, encrypted.</small>
+    <small>Everything else stays on this computer and nothing is saved.</small>
+  </div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id); let api = null, lastSize = '', inSet = false, filled = false;
+const SHEENS = [[10,'Every 10 seconds'],[15,'Every 15 seconds'],[18,'Every 18 seconds'],[20,'Every 20 seconds'],[30,'Every 30 seconds'],[0,'Off']];
+function fit() { if (!api) return; const h = Math.ceil($('wrap').getBoundingClientRect().height) + 2, w = 470;
+  const r = $('panel').getBoundingClientRect(), rects = [[r.left, r.top, r.right, r.bottom, 0]];
+  const s = w + 'x' + h + JSON.stringify(rects); if (s !== lastSize) { lastSize = s; api.resize(w, h, rects, window.devicePixelRatio); } }
+function openAnim() { const p = $('panel'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'drop .26s cubic-bezier(.2,.9,.25,1) both'; $('q').focus(); }
+function closeAnim() { $('panel').style.animation = 'lift .2s ease-in both'; }
+function view(settings) { inSet = settings; $('set').style.display = settings ? 'block' : 'none'; $('gear').classList.toggle('on', settings); fit(); }
+$('gear').onclick = () => view(!inSet);
+$('stop').onclick = () => api.stop(); $('mic').onclick = () => api.mic();
+$('yes').onclick = () => api.answer(true); $('no').onclick = () => api.answer(false); $('quit').onclick = () => api.quit_app();
+$('q').onkeydown = e => { if (e.key === 'Enter' && $('q').value.trim()) { api.submit($('q').value.trim()); $('q').value = ''; } if (e.key === 'Escape') api.toggle_panel(); };
+$('model').onchange = e => api.set_model(e.target.value);$('sheen').onchange = e => api.set_sheen(+e.target.value);
+$('barge').onchange = e => api.set_barge(e.target.checked);
+$('wsave').onclick = async () => { const r = await api.set_wake_word($('wakeword').value); $('wakeword').value = r.name; $('cmsg').textContent = r.msg; fit(); };
+$('stay').onchange = e => api.set_stay(e.target.checked);
+$('live').onchange = e => api.set_live(e.target.checked); $('speak').onchange = e => api.set_speak(e.target.checked); $('wake').onchange = e => api.set_wake(e.target.checked);
+$('cbtn').onclick = async () => {
+  const on = $('cbtn').textContent === 'Connect';
+  $('cmsg').textContent = on ? 'Connecting...' : 'Disconnecting...';
+  const r = await api.set_claude(on, $('cmodel').value, $('ckey').value);
+  $('cmsg').textContent = r.msg; if (r.ok) $('ckey').value = ''; fit(); };
+$('agent').onchange = async e => { const r = await api.set_agent(e.target.checked); if (!r.ok) e.target.checked = !e.target.checked; $('cmsg').textContent = r.msg; fit(); };
+$('offline').onclick = async () => { const r = await api.get_offline_model(); $('cmsg').textContent = r.msg; fit(); };
+$('cmodel').onchange = () => { if ($('cbtn').textContent === 'Disconnect') api.set_claude(true, $('cmodel').value, ''); };
+async function tick() {
+  const s = await api.poll();
+  const busy = !!(s.status || s.ask);  // the small box stays just the input line until there is something to say
+  $('stat').style.display = busy ? 'block' : 'none'; $('log').style.display = busy ? 'block' : 'none';
+  $('stat').textContent = s.status;
+  $('log').innerHTML = ''; s.log.forEach(l => { const d = document.createElement('div'); d.textContent = l; $('log').append(d); });
+  const st = $('steps'); st.style.display = s.steps.length > 1 ? 'block' : 'none'; st.innerHTML = '';
+  if (s.steps.length > 1) { const b = document.createElement('b'); b.textContent = s.title; st.append(b);
+    s.steps.forEach(x => { const d = document.createElement('div'); d.className = x[1]; d.textContent = (x[1] === 'done' ? '\u2713 ' : x[1] === 'doing' ? '\u25B8 ' : x[1] === 'failed' ? '\u2715 ' : '\u25CB ') + x[0]; st.append(d); }); }
+  $('ask').style.display = s.ask ? 'block' : 'none'; $('asktxt').textContent = s.ask ? 'Ember wants to: ' + s.ask : '';
+  $('cbtn').textContent = s.claude ? 'Disconnect' : 'Connect'; $('ckey').style.display = s.claude ? 'none' : 'block';
+  $('mic').classList.toggle('on', s.listening);
+  $('stop').classList.toggle('red', s.state === 'working' || s.state === 'listening');  // red ember while there is something to stop
+  if (!filled) { filled = true; $('wakeword').value = s.wakeword; if (s.cmodel) $('cmodel').value = s.cmodel;
+    s.models.forEach(m => $('model').add(new Option(m, m, false, m === s.model)));
+    SHEENS.forEach(v => $('sheen').add(new Option(v[1], v[0], false, v[0] === s.sheen))); }
+  fit();
+}
+window.addEventListener('pywebviewready', () => { api = window.pywebview.api; setInterval(tick, 160); fit(); });
+</script>
