@@ -3,3 +3,10 @@ __pycache__/
 *.onnx
 *.exe
 *.bin
+.env
+.env.*
+*.local.*
+glide.local.toml
+config.local.*
+*.key
+*.pem

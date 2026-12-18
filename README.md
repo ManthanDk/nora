@@ -1,36 +1,70 @@
 # Ember
 
-A voice-controlled Windows assistant. Say "Hey Ember", then tell her what to do: open apps, search, type, scroll, or just chat.
-Built on top of [Freefall](https://github.com/walidboulanouar/freefall) (MIT) by Walid Boulanouar. Presented by Manthan DK.
+**A voice and screen agent for Windows.** Say "Hey Ember", tell her what to do, and she opens apps, types, scrolls, draws and messages for you. She runs on your own PC, with local models (Qwen 3 as the brain), and nothing leaves your machine.
 
-## What she does
-- **Fast commands with no model:** open any app or desktop icon, open websites and GitHub pages, search a site, scroll, press keys, type into a search bar. Most take under a second.
-- **Chat:** ask her anything; she answers out loud and keeps listening. She can also describe what is on your screen.
-- **Hard tasks:** use your own Claude API key (optional) or an offline model you download from her settings.
-- **Messaging:** "message Rahul on Instagram: I will be late" (also WhatsApp Web). She reads your own chats list, never a search box, and sends only to a chat whose name matches exactly. If there is no match or two similar names, she types nothing and asks.
-- **Drawing:** "open Paint and draw a house" (circle, square, triangle, star, heart, smiley, flower...).
-- **Safety:** she asks before closing apps, deleting or paying. Say "stop Ember" (or press Esc twice) to stop at any time.
-- **Privacy:** voice recognition (Parakeet) and her voice (Kokoro) run on your PC. Nothing is sent anywhere unless you connect Claude. Your key stays on your PC, encrypted.
-- **AI link (off by default):** in settings you can let another AI assistant send her tasks over a local, secret-code-protected link.
+> Built on [**Freefall**](https://github.com/walidboulanouar/freefall) by Walid Boulanouar and the Freefall contributors (MIT), an open-source voice-and-screen agent for macOS. Ember is a Windows version of that idea. Thank you to the Freefall team, this project exists because of your work.
 
-## Install
-Download `Ember-Setup.exe` from the Releases page and run it (no admin rights needed).
-Needs Windows 10/11, about 3 GB of disk, 8 GB RAM. Only tested on one laptop (RTX 4050, 16 GB RAM).
+## Early stage: help wanted
 
-## Honest limits (and where you can help)
-This started as one person's weekend-and-nights project on one laptop, so a lot is rough. These are the open problems, roughly in order of how much they would help:
-- **Slow on open-ended screen tasks.** Anything that needs the small local vision model (`qwen3-vl:4b`) to look at the screen takes 30+ s or fails. A faster planner, or more native Windows (UI Automation) shortcuts like the ones in `glide/ember_chat.py` and `ember_uia.py`, would help most.
-- **Her voice is slow on CPU.** Kokoro makes speech at about 0.6x real time on a laptop CPU. A GPU build (DirectML/CUDA) or a faster voice would remove the pause between sentences.
-- **Wake word.** The speech model sometimes writes "Ember" as "member" or "remember"; `wake_split` in `ember_web.py` handles the common cases. More accents and real-microphone tests wanted. The word can be changed in Settings.
-- **Barge-in** (talk over her) is built but unproven on real hardware, so it is off by default.
-- **Messaging** covers WhatsApp Web and Instagram only, in the browser, and the chat search takes 15-40 s on long chat lists. Other apps, and a quicker list reader, are welcome.
-- **Only tested on one laptop** (RTX 4050, 16 GB RAM, Windows 11). Please try it on yours and open an issue.
-- No automated end-to-end tests for the UI Automation flows yet.
+**Ember is at the very start.** She hears you, thinks, and does the quick things well, but she does **not finish open-ended tasks yet**, and a lot of her is rough. I'd love collaborators. If you want to contribute, fix a bug, try it on your own PC, or just share ideas, you are very welcome, and beginners too.
+
+- Good places to start: [open issues](https://github.com/ManthanDk/ember/issues) (look for `good first issue`)
+- How to get involved: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+> **Demo GIF coming soon.**
+<!-- TODO: record a short screen capture of "Hey Ember, open Paint and draw a house" and replace the placeholder above. -->
+
+## Current status
+
+| Works today | Does not work yet |
+|---|---|
+| Hears you (local Parakeet speech-to-text) and answers out loud (local Kokoro voice) | Open-ended tasks that need her to look at the screen and decide ("find the settings and change X") often take 30+ s and then say they did not finish |
+| Instant commands, no model: open apps and websites, search a site, scroll, press keys, type | She speaks only short ready-made lines for task results; the model's own words are spoken only in chat |
+| Messages on WhatsApp Web and Instagram, to an exact chat name from your chats list | She is slow and heavy on a laptop while the model is loaded |
+| Draws simple shapes in Paint | Only tested on one laptop |
+
+Honest summary: **she hears and thinks, and finishes the quick tasks, but not the hard ones.**
+
+## What you need
+- Windows 10 or 11, 16 GB RAM recommended, an NVIDIA GPU helps (tested on an RTX 4050)
+- Python 3.12 or 3.13
+- [Rust](https://rustup.rs) (to build the small Windows client)
+- [Ollama](https://ollama.com/download) for the Qwen 3 brain (about 3 GB)
+- About 3 GB of disk for the models
+
+## Set up Qwen 3 (the brain)
+1. Install [Ollama](https://ollama.com/download).
+2. Run `build-tools\setup-planner.cmd`. It runs two commands: `ollama pull qwen3-vl:4b-instruct`, then `ollama create glide-qwen -f Modelfile.glide` (same model, with a smaller context window so it fits a laptop GPU).
+
+## Install and run from source
+These steps match the code, but I have only run them on my own PC, so please open an issue if one fails.
+
+```powershell
+git clone https://github.com/ManthanDk/ember
+cd ember
+git clone https://github.com/walidboulanouar/freefall
+cd freefall
+git checkout 8fc22dd0255aebf05d1aa777dd2920ebdcdd472a
+git apply ..\freefall-changes.patch
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -e ".[voice,local-stt]" kokoro-onnx soundfile uiautomation pywebview pillow comtypes
+cd clients
+cargo build --release -p freefall-windows
+cd ..\..
+glide\start-ember.bat
+```
+
+- **Her voice:** download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) project and put them in a folder named `kokoro-model` next to `glide` (so `ember\kokoro-model\`).
+- **Her ears:** the Parakeet speech model downloads by itself the first time, from Hugging Face (about 650 MB).
+- Say "Hey Ember". To stop her at any time: press Esc twice, say "stop Ember", or press Ctrl+Alt+Q to quit.
+
+## Safety and privacy
+- Local first: speech, voice and the brain run on your PC. No cloud, no telemetry.
+- She asks before closing apps. She never presses Send on a message unless the exact chat name matches; with no match or two similar names, she types nothing and asks you.
+- Tests must never message real people other than yourself.
 
 ## Contributing
-Pull requests are very welcome, small ones too. Good first tasks: more drawable shapes, more websites in `_SITES`, wake-word test clips, translations of her spoken lines. Please keep it local-first and private: no cloud services by default, no telemetry, no personal data in tests, and never test messaging against someone else's chat.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Beginners are welcome.
 
-## Build from source
-`glide/` is the app, `build-tools/` builds the installer, `freefall-changes.patch` holds the changes made to Freefall (MIT).
-Apply the patch to a Freefall checkout (`git apply freefall-changes.patch`), then run `python glide/ember_web.py`.
-The offline voice (Kokoro) and speech (Parakeet) models are downloaded separately and are not part of this repo.
+## License
+MIT. Freefall's copyright notice is kept in [LICENSE](LICENSE), with Ember's changes added below it.
