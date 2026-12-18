@@ -1,4 +1,4 @@
-"""Times Ember's pipeline on 10 harmless tasks (no voice, no window). Run: python bench.py
+"""Times Nora's pipeline on 10 harmless tasks (no voice, no window). Run: python bench.py
 Prints, per task: seconds until the first action starts, and seconds until it finishes."""
 import sys
 import time

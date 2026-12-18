@@ -1,6 +1,6 @@
-"""Barge-in: is the user talking over Ember's own voice?
+"""Barge-in: is the user talking over Nora's own voice?
 
-Ember knows exactly what she is playing. Each 100 ms of microphone sound is compared with her own audio: the best matching
+Nora knows exactly what she is playing. Each 100 ms of microphone sound is compared with her own audio: the best matching
 delayed, scaled copy of it is removed (that is her echo coming back through the speakers). If a loud sound is left over, that
 is you. Her voice alone leaves almost nothing; her voice plus yours leaves yours.
 

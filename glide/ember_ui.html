@@ -51,9 +51,9 @@
 <div id="wrap"><div id="panel">
   <div id="main">
     <div class="row">
-      <input id="q" placeholder="Ask Ember to do anything" autocomplete="off">
+      <input id="q" placeholder="Ask Nora to do anything" autocomplete="off">
       <button class="ic" id="mic" title="Listen">&#xE720;</button>
-      <button class="ic" id="stop" title="Stop Ember">&#xE71A;</button>
+      <button class="ic" id="stop" title="Stop Nora">&#xE71A;</button>
       <button class="ic" id="gear" title="Settings">&#xE713;</button>
     </div>
     <div id="stat"></div>
@@ -62,13 +62,13 @@
     <div id="ask"><p id="asktxt"></p><button class="btn" id="yes">Allow</button><button class="btn quiet" id="no">Don't allow</button></div>
   </div>
   <div id="set">
-    <button class="btn quit" id="quit">Quit Ember</button>
+    <button class="btn quit" id="quit">Quit Nora</button>
     <div class="f"><label>Model (runs on this computer)</label><select id="model"></select></div>
     <div class="f"><label>Shine on the ball</label><select id="sheen"></select></div>
-    <label class="sw">Ember speaks <input type="checkbox" id="speak" checked></label>
+    <label class="sw">Nora speaks <input type="checkbox" id="speak" checked></label>
     <div class="f"><label>Wake word (what she answers to)</label>
       <div class="row"><input id="wakeword" maxlength="14" spellcheck="false" autocomplete="off"><button class="btn" id="wsave" style="margin:0">Save</button></div></div>
-    <label class="sw">Hey Ember (mic always on) <input type="checkbox" id="wake" checked></label>
+    <label class="sw">Hey Nora (mic always on) <input type="checkbox" id="wake" checked></label>
     <label class="sw">Let me talk over her (headphones work best) <input type="checkbox" id="barge"></label>
     <label class="sw">Stay with me (keep listening after a task) <input type="checkbox" id="stay" checked></label>
     <label class="sw">Let an AI assistant talk to me (off by default) <input type="checkbox" id="agent"></label>
@@ -78,7 +78,7 @@
       <div class="row" style="margin-top:7px"><input id="ckey" type="password" placeholder="Paste your Anthropic API key" autocomplete="off" spellcheck="false"><button class="btn" id="cbtn" style="margin:0;flex:none">Connect</button></div>
     </div>
     <button class="btn quiet" id="offline" style="margin:2px 4px 8px">Download the offline model (about 5 GB)</button>
-    <small id="cmsg">You use your own key and pay Anthropic only for what you use. Tip: make a separate key for Ember with a low spend limit. When connected, your requests and screenshots go to Anthropic for hard tasks. Your key stays on this PC, encrypted.</small>
+    <small id="cmsg">You use your own key and pay Anthropic only for what you use. Tip: make a separate key for Nora with a low spend limit. When connected, your requests and screenshots go to Anthropic for hard tasks. Your key stays on this PC, encrypted.</small>
     <small>Everything else stays on this computer and nothing is saved.</small>
   </div>
 </div></div>
@@ -90,7 +90,7 @@ function fit() { if (!api) return; const h = Math.ceil($('wrap').getBoundingClie
   const s = w + 'x' + h + JSON.stringify(rects); if (s !== lastSize) { lastSize = s; api.resize(w, h, rects, window.devicePixelRatio); } }
 function openAnim() { const p = $('panel'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'drop .26s cubic-bezier(.2,.9,.25,1) both'; $('q').focus(); }
 function closeAnim() { $('panel').style.animation = 'lift .2s ease-in both'; }
-function view(settings) { inSet = settings; $('set').style.display = settings ? 'block' : 'none'; $('gear').classList.toggle('on', settings); fit(); }
+function view(settings) { inSet = settings; $('set').style.display = settings ? 'block' : 'none'; if (settings) $('set').scrollTop = 0; $('gear').classList.toggle('on', settings); fit(); }
 $('gear').onclick = () => view(!inSet);
 $('stop').onclick = () => api.stop(); $('mic').onclick = () => api.mic();
 $('yes').onclick = () => api.answer(true); $('no').onclick = () => api.answer(false); $('quit').onclick = () => api.quit_app();
@@ -117,7 +117,7 @@ async function tick() {
   const st = $('steps'); st.style.display = s.steps.length > 1 ? 'block' : 'none'; st.innerHTML = '';
   if (s.steps.length > 1) { const b = document.createElement('b'); b.textContent = s.title; st.append(b);
     s.steps.forEach(x => { const d = document.createElement('div'); d.className = x[1]; d.textContent = (x[1] === 'done' ? '\u2713 ' : x[1] === 'doing' ? '\u25B8 ' : x[1] === 'failed' ? '\u2715 ' : '\u25CB ') + x[0]; st.append(d); }); }
-  $('ask').style.display = s.ask ? 'block' : 'none'; $('asktxt').textContent = s.ask ? 'Ember wants to: ' + s.ask : '';
+  $('ask').style.display = s.ask ? 'block' : 'none'; $('asktxt').textContent = s.ask ? 'Nora wants to: ' + s.ask : '';
   $('cbtn').textContent = s.claude ? 'Disconnect' : 'Connect'; $('ckey').style.display = s.claude ? 'none' : 'block';
   $('mic').classList.toggle('on', s.listening);
   $('stop').classList.toggle('red', s.state === 'working' || s.state === 'listening');  // red ember while there is something to stop

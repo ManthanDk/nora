@@ -126,7 +126,7 @@ def gradient_text_layer(text, fnt, x, y, grad_a, white_col=(246, 242, 255)):
     """Text with the white-to-pink gradient of the reference ('Em' pale, 'ber' pink). grad_a 0 = all white."""
     mask = Image.new("L", (CW, CH), 0)
     ImageDraw.Draw(mask).text((x, y), text, font=fnt, fill=255)
-    full = ImageDraw.Draw(mask).textlength("Ember", font=fnt)
+    full = ImageDraw.Draw(mask).textlength("Nora", font=fnt)
     xs = (np.arange(CW, dtype=np.float32) - x) / full
     stops = [(0, (246, 242, 255)), (0.44, (232, 226, 250)), (0.56, (255, 96, 160)), (1.0, (226, 42, 128))]
     col = np.zeros((CH, CW, 3), np.float32)
@@ -174,7 +174,7 @@ def frame(bg, orbs, t, idx, loop=False):
         c *= ease_out(seg(t, 0, 0.5))
     T = 99.0 if loop else t
     # ---- title: typed in white at the middle, warms to the gradient, then lifts and shrinks into its place
-    word = "Ember"
+    word = "Nora"
     typed = 5 if loop else min(5, int(max(0.0, (T - 0.5)) / 0.28) + (1 if T >= 0.5 else 0))
     move = ease_io(seg(T, 3.3, 1.0))
     size = 150 + (100 - 150) * move
@@ -299,7 +299,7 @@ def frame(bg, orbs, t, idx, loop=False):
         lay = new_layer()
         d = ImageDraw.Draw(lay)
         tf = font("seguisb.ttf", 19)
-        label = "Install Ember"
+        label = "Install Nora"
         tw = d.textlength(label, font=tf)
         tx = (bx0 + bx1) / 2 * SS - (tw + 34 * SS) / 2
         ty = (by0 + by1) / 2 * SS - 14 * SS

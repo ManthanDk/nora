@@ -1,6 +1,6 @@
-# Contributing to Ember
+# Contributing to Nora
 
-Thank you for being here. Ember is early and rough, so every bit of help counts: a bug fix, a typo, a test on your own PC, or an idea. **Beginners are very welcome**, you do not need to know everything to help.
+Thank you for being here. Nora is early and rough, so every bit of help counts: a bug fix, a typo, a test on your own PC, or an idea. **Beginners are very welcome**, you do not need to know everything to help.
 
 ## Set up and run
 Follow "Install and run from source" in the [README](README.md). If any step fails for you, that is a useful bug report. Please open an issue.
@@ -22,4 +22,4 @@ Follow "Install and run from source" in the [README](README.md). If any step fai
 - Do not commit models, installers, `.env` files or API keys.
 - Be kind. Everyone here is learning.
 
-The `glide/` folder is the Ember app. Changes to Freefall itself are kept as a patch in `freefall-changes.patch`.
+The `glide/` folder is the Nora app. Changes to Freefall itself are kept as a patch in `freefall-changes.patch`.

@@ -245,15 +245,15 @@ index 0266832..9b82a42 100644
              width: img.width,
 diff --git a/src/freefall/audio/ember_voice.py b/src/freefall/audio/ember_voice.py
 new file mode 100644
-index 0000000..c278ae5
+index 0000000..1d7e035
 --- /dev/null
 +++ b/src/freefall/audio/ember_voice.py
 @@ -0,0 +1,197 @@
-+"""Ember's spoken replies: Kokoro (open source, on this computer), voice af_heart.
++"""Nora's spoken replies: Kokoro (open source, on this computer), voice af_heart.
 +
 +Off unless FREEFALL_KOKORO_DIR names a folder holding kokoro-v1.0.int8.onnx and
 +voices-v1.0.bin. Mute with FREEFALL_EMBER_MUTE=1. A missing model or sound
-+device never breaks a task: Ember just stays quiet.
++device never breaks a task: Nora just stays quiet.
 +"""
 +
 +from __future__ import annotations
@@ -265,14 +265,14 @@ index 0000000..c278ae5
 +import threading
 +
 +VOICE = "af_heart"
-+ENGINE = "kokoro"  # Ember speaks with Heart (Kokoro) only. "piper" exists as an option in code but nothing turns it on.
++ENGINE = "kokoro"  # Nora speaks with Heart (Kokoro) only. "piper" exists as an option in code but nothing turns it on.
 +_piper = None
 +MAX_CHARS = 200  # one short line; long answers are for reading, not for speaking
 +_q: queue.Queue[str] = queue.Queue(maxsize=10)  # a spoken answer is a few sentences, all kept
 +_worker: threading.Thread | None = None
 +_kokoro = None
 +_failed = False
-+hook = None  # called as hook(text, wav) just before a line plays: Ember's barge-in listens while it plays
++hook = None  # called as hook(text, wav) just before a line plays: Nora's barge-in listens while it plays
 +
 +
 +def _piper_voice():
@@ -355,7 +355,7 @@ index 0000000..c278ae5
 +
 +
 +def _play(wav: bytes) -> None:
-+    import winsound  # Windows only; elsewhere the import fails and Ember stays quiet
++    import winsound  # Windows only; elsewhere the import fails and Nora stays quiet
 +
 +    winsound.PlaySound(wav, winsound.SND_MEMORY)
 +
@@ -431,7 +431,7 @@ index 0000000..c278ae5
 +
 +
 +def stop() -> None:
-+    """Drop queued lines and cut off the one playing (Esc twice, "stop Ember")."""
++    """Drop queued lines and cut off the one playing (Esc twice, "stop Nora")."""
 +    global _gen
 +    _gen += 1
 +    for q in (_q, _pq):
@@ -478,7 +478,7 @@ index 633490f..9743336 100644
          "nemo-conformer-tdt",
 diff --git a/src/freefall/audio/refine.py b/src/freefall/audio/refine.py
 new file mode 100644
-index 0000000..f547d76
+index 0000000..822d5a4
 --- /dev/null
 +++ b/src/freefall/audio/refine.py
 @@ -0,0 +1,85 @@
@@ -497,7 +497,7 @@ index 0000000..f547d76
 +import re
 +import urllib.request
 +
-+SYSTEM = """You clean up a spoken request for a computer assistant named Ember.
++SYSTEM = """You clean up a spoken request for a computer assistant named Nora.
 +Output ONLY JSON: {"tasks": ["...", "..."]}.
 +Rules:
 +- Remove filler (um, uh, like, you know), repeats and false starts. Apply self-corrections: keep the last version.
@@ -510,7 +510,7 @@ index 0000000..f547d76
 +def refine(raw: str, model: str | None = None, timeout: float = 90.0) -> list[str]:
 +    """The ordered tasks in `raw`; [raw] when the model is unreachable or unclear."""
 +    raw = " ".join(str(raw).split())
-+    raw = re.sub(r"^(hey |ok |okay )?ember[\s,.:!-]+", "", raw, flags=re.I)  # the wake word is not part of the task
++    raw = re.sub(r"^(hey |ok |okay )?(?:nora|norah|ember)[\s,.:!-]+", "", raw, flags=re.I)  # the wake word is not part of the task
 +    if not raw:
 +        return []
 +    body = {
@@ -559,7 +559,7 @@ index 0000000..f547d76
 +
 +
 +def readback(tasks: list[str]) -> str:
-+    """The one line Ember says before starting."""
++    """The one line Nora says before starting."""
 +    if len(tasks) == 1:
 +        if tasks[0].startswith('open "https://www.google.com/search?q='):  # the instant search task
 +            from urllib.parse import unquote_plus
@@ -568,7 +568,7 @@ index 0000000..f547d76
 +        return tasks[0]
 +    return f"{len(tasks)} tasks: " + "; ".join(t.rstrip(".") for t in tasks) + "."
 diff --git a/src/freefall/audio/utterance.py b/src/freefall/audio/utterance.py
-index a48d082..53bfb10 100644
+index a48d082..fc6e3f9 100644
 --- a/src/freefall/audio/utterance.py
 +++ b/src/freefall/audio/utterance.py
 @@ -127,11 +127,20 @@ _STOP_WORDS = {
@@ -581,7 +581,7 @@ index a48d082..53bfb10 100644
  _TRAIL = re.compile(rf"(?:\s+(?:{_POLITE}))+$")
  
  
-+_NAME_TOKEN = re.compile(r"^(?:ember|embers|amber|freefall|[aeiou]m+[bp][aeiouy]{0,2}r{0,2}s?|emm?[aeo]r?|mber)$")
++_NAME_TOKEN = re.compile(r"^(?:nora|norah|ember|embers|amber|freefall|[aeiou]m+[bp][aeiouy]{0,2}r{0,2}s?|emm?[aeo]r?|mber)$")
 +_STOP_VERBS = {"stop", "stopp", "halt", "cancel", "abort", "enough", "quit", "freeze", "wait", "hold", "pause", "nevermind", "never", "mind"}
 +_FILLER_WORDS = {
 +    "hey", "hay", "hi", "hello", "ok", "okay", "oh", "uh", "um", "yo", "please", "now", "right", "it", "that", "this", "thats", "that's",
@@ -600,7 +600,7 @@ index a48d082..53bfb10 100644
 -    return len(parts) in (2, 3) and len(set(parts)) == 1 and parts[0] in _STOP_WORDS
 +    if len(parts) in (2, 3) and len(set(parts)) == 1 and parts[0] in _STOP_WORDS:
 +        return True
-+    # "Ember please stop now", "stop that Amber", "hey Umber, that's enough": drop her name (spelled any way), greetings and filler
++    # "Nora please stop now", "stop that Amber", "hey Umber, that's enough": drop her name (spelled any way), greetings and filler
 +    # from anywhere in the sentence; what is left must be nothing but stop words. "stop signs" is not a stop.
 +    rest = [w for w in parts if not _NAME_TOKEN.match(w) and w not in _FILLER_WORDS]
 +    return bool(rest) and len(rest) <= 3 and all(w in _STOP_VERBS for w in rest)

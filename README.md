@@ -1,18 +1,18 @@
-# Ember
+# Nora
 
-**A voice and screen agent for Windows.** Say "Hey Ember", tell her what to do, and she opens apps, types, scrolls, draws and messages for you. She runs on your own PC, with local models (Qwen 3 as the brain), and nothing leaves your machine.
+**A voice and screen agent for Windows.** Say "Hey Nora", tell her what to do, and she opens apps, types, scrolls, draws and messages for you. She runs on your own PC, with local models (Qwen 3 as the brain), and nothing leaves your machine.
 
-> Built on [**Freefall**](https://github.com/walidboulanouar/freefall) by Walid Boulanouar and the Freefall contributors (MIT), an open-source voice-and-screen agent for macOS. Ember is a Windows version of that idea. Thank you to the Freefall team, this project exists because of your work.
+> Built on [**Freefall**](https://github.com/walidboulanouar/freefall) by Walid Boulanouar and the Freefall contributors (MIT), an open-source voice-and-screen agent for macOS. Nora is a Windows version of that idea. Thank you to the Freefall team, this project exists because of your work.
 
 ## Early stage: help wanted
 
-**Ember is at the very start.** She hears you, thinks, and does the quick things well, but she does **not finish open-ended tasks yet**, and a lot of her is rough. I'd love collaborators. If you want to contribute, fix a bug, try it on your own PC, or just share ideas, you are very welcome, and beginners too.
+**Nora is at the very start.** She hears you, thinks, and does the quick things well, but she does **not finish open-ended tasks yet**, and a lot of her is rough. I'd love collaborators. If you want to contribute, fix a bug, try it on your own PC, or just share ideas, you are very welcome, and beginners too.
 
 - Good places to start: [open issues](https://github.com/ManthanDk/ember/issues) (look for `good first issue`)
 - How to get involved: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 > **Demo GIF coming soon.**
-<!-- TODO: record a short screen capture of "Hey Ember, open Paint and draw a house" and replace the placeholder above. -->
+<!-- TODO: record a short screen capture of "Hey Nora, open Paint and draw a house" and replace the placeholder above. -->
 
 ## Current status
 
@@ -56,7 +56,7 @@ glide\start-ember.bat
 
 - **Her voice:** download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) project and put them in a folder named `kokoro-model` next to `glide` (so `ember\kokoro-model\`).
 - **Her ears:** the Parakeet speech model downloads by itself the first time, from Hugging Face (about 650 MB).
-- Say "Hey Ember". To stop her at any time: press Esc twice, say "stop Ember", or press Ctrl+Alt+Q to quit.
+- Say "Hey Nora". To stop her at any time: press Esc twice, say "stop Nora", or press Ctrl+Alt+Q to quit.
 
 ## Safety and privacy
 - Local first: speech, voice and the brain run on your PC. No cloud, no telemetry.
@@ -67,4 +67,4 @@ glide\start-ember.bat
 See [CONTRIBUTING.md](CONTRIBUTING.md). Beginners are welcome.
 
 ## License
-MIT. Freefall's copyright notice is kept in [LICENSE](LICENSE), with Ember's changes added below it.
+MIT. Freefall's copyright notice is kept in [LICENSE](LICENSE), with Nora's changes added below it.

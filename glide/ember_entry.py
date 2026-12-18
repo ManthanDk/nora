@@ -1,6 +1,6 @@
-"""Start point of the installed Ember (PyInstaller). Two jobs in one program:
-`Ember.exe`            opens the orb and panel;
-`Ember.exe --freefall` runs the Freefall command line, which is how Ember starts her local brain."""
+"""Start point of the installed Nora (PyInstaller). Two jobs in one program:
+`Nora.exe`            opens the orb and panel;
+`Nora.exe --freefall` runs the Freefall command line, which is how Nora starts her local brain."""
 
 import sys
 

@@ -149,8 +149,8 @@ STEP = 6  # wheel notches per page: about one screenful of rows
 page_of: dict[str, int] = {}  # title -> the page it was seen on, so opening it later jumps straight there
 
 
-def scan(app: str, win, stop=lambda: False, pages: int = 16):
-    """Every chat title in the list, found by scrolling it from the top to the end."""
+def scan(app: str, win, stop=lambda: False, pages: int = 16, want: str = ""):
+    """Chat titles, scrolling the list from the top. With `want`, it stops on the page where that exact name appears (no need to go to the bottom)."""
     _wheel(win, 300)  # to the top (the list may be long)
     time.sleep(0.3)
     seen, order = set(), []
@@ -165,7 +165,7 @@ def scan(app: str, win, stop=lambda: False, pages: int = 16):
                 order.append(t)
                 page_of.setdefault(norm(t), pg)
                 new += 1
-        if not new:
+        if not new or (want and any(norm(t) == norm(want) for t in order)):
             break
         _wheel(win, -STEP)
         time.sleep(0.3)

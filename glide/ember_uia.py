@@ -1,5 +1,5 @@
 """Windows UI Automation helpers: what window is in front, is a control there, what text sits in the focused box.
-Used to CHECK that a step really happened (a window opened, text was typed), never to bypass Ember's safety checks.
+Used to CHECK that a step really happened (a window opened, text was typed), never to bypass Nora's safety checks.
 Every call is safe to make from any thread and returns None / False when UI Automation cannot answer."""
 
 from __future__ import annotations

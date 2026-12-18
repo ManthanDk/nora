@@ -1,16 +1,16 @@
-; Ember Windows installer (Inno Setup). Installs for the current user only: no admin rights, nothing outside the user's own folders.
+; Nora Windows installer (Inno Setup). Installs for the current user only: no admin rights, nothing outside the user's own folders.
 ; Inside: the program, the voice (Kokoro) and the listening model (Parakeet). The thinking model is NOT bundled: hard tasks use the
-; user's own Claude key, or an optional offline model the user downloads from Ember's settings.
+; user's own Claude key, or an optional offline model the user downloads from Nora's settings.
 ; No personal data is packaged. One file, under GitHub's 2 GB release limit.
-; Build: ISCC /DFULL Ember.iss    (without /DFULL it builds a tiny test installer with the same screens)
+; Build: ISCC /DFULL Nora.iss    (without /DFULL it builds a tiny test installer with the same screens)
 
 #define UP GetEnv("USERPROFILE")
 [Setup]
-AppName=Ember
+AppName=Nora
 AppVersion=0.1
-AppPublisher=Ember
-DefaultDirName={localappdata}\Programs\Ember
-DefaultGroupName=Ember
+AppPublisher=Nora
+DefaultDirName={localappdata}\Programs\Nora
+DefaultGroupName=Nora
 PrivilegesRequired=lowest
 #ifdef FULL
 OutputDir=..\installer
@@ -18,33 +18,33 @@ ExtraDiskSpaceRequired=500000000
 #else
 OutputDir=..\installer-test
 #endif
-OutputBaseFilename=Ember-Setup
+OutputBaseFilename=Nora-Setup
 Compression=lzma2/fast
 SolidCompression=no
 DisableWelcomePage=no
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
-UninstallDisplayName=Ember
+UninstallDisplayName=Nora
 SetupIconFile=ember.ico
-UninstallDisplayIcon={app}\Ember.exe
+UninstallDisplayIcon={app}\Nora.exe
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 WizardSizePercent=130,130
 
 [Messages]
-WizardInstalling=Getting Ember ready
+WizardInstalling=Getting Nora ready
 InstallingLabel=Setting up her voice and her ears. This takes a minute.
-FinishedHeadingLabel=Ember is ready
-FinishedLabelNoIcons=Say "Hey Ember" any time. For hard tasks, add your Claude key in her settings.
-FinishedLabel=Say "Hey Ember" any time. For hard tasks, add your Claude key in her settings.
+FinishedHeadingLabel=Nora is ready
+FinishedLabelNoIcons=Say "Hey Nora" any time. For hard tasks, add your Claude key in her settings.
+FinishedLabel=Say "Hey Nora" any time. For hard tasks, add your Claude key in her settings.
 
 [Files]
 Source: "..\Modelfile.glide"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\*.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 #ifdef FULL
-Source: "..\dist\Ember\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "..\dist\Nora\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "..\freefall\clients\target\release\freefall-windows.exe"; DestDir: "{app}\_internal"; Flags: ignoreversion
 ; the voice
 Source: "..\kokoro-model\kokoro-v1.0.onnx"; DestDir: "{localappdata}\Ember\kokoro-model"; Flags: ignoreversion nocompression
@@ -54,18 +54,18 @@ Source: "{#UP}\.freefall\models\parakeet-tdt-0.6b-v3-int8\*"; DestDir: "{%USERPR
 #endif
 
 [Icons]
-Name: "{group}\Ember"; Filename: "{app}\Ember.exe"; IconFilename: "{app}\Ember.exe"
-Name: "{autodesktop}\Ember"; Filename: "{app}\Ember.exe"; IconFilename: "{app}\Ember.exe"
+Name: "{group}\Nora"; Filename: "{app}\Nora.exe"; IconFilename: "{app}\Nora.exe"
+Name: "{autodesktop}\Nora"; Filename: "{app}\Nora.exe"; IconFilename: "{app}\Nora.exe"
 
 [Run]
 #ifdef FULL
-Filename: "{app}\Ember.exe"; Description: "Start Ember now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Nora.exe"; Description: "Start Nora now"; Flags: nowait postinstall skipifsilent
 #endif
 
 [Code]
 const
   Ink = $0F0507;      // #07050f, the page colour (BGR)
-  Ember = $7E3FFF;    // #ff3f7e, the Install button's pink (BGR)
+  Nora = $7E3FFF;    // #ff3f7e, the Install button's pink (BGR)
   Soft = $B8B0C9;     // quiet text
   IntroN = 132;       // frames in the intro (20 a second)
   IntroFps = 20;
@@ -200,11 +200,11 @@ begin
   WizardForm.WizardBitmapImage2.Visible := False;
   WizardForm.StatusLabel.Font.Color := clWhite;
   WizardForm.FileNameLabel.Font.Color := Soft;
-  WizardForm.FinishedHeadingLabel.Font.Color := Ember;
+  WizardForm.FinishedHeadingLabel.Font.Color := Nora;
   WizardForm.FinishedLabel.Font.Color := clWhite;
 
   { flat buttons in the orb's colours for the later pages; the standard grey ones are folded away }
-  GoBtn := MakeButton(Ember, clWhite, @GoClick);
+  GoBtn := MakeButton(Nora, clWhite, @GoClick);
   QuitBtn := MakeButton($301D1F, Soft, @QuitClick);
   GoBtn.SetBounds(WizardForm.NextButton.Left - 20, WizardForm.NextButton.Top - 4, WizardForm.NextButton.Width + 26, WizardForm.NextButton.Height + 8);
   QuitBtn.SetBounds(WizardForm.CancelButton.Left, WizardForm.CancelButton.Top - 4, WizardForm.CancelButton.Width + 6, WizardForm.CancelButton.Height + 8);

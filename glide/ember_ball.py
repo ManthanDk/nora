@@ -1,4 +1,4 @@
-﻿"""The Ember ball: a glossy amber crystal drawn with real per-pixel transparency (no box, smooth edges, faint outer glow).
+﻿"""The Nora ball: a glossy amber crystal drawn with real per-pixel transparency (no box, smooth edges, faint outer glow).
 
 A sheen sweeps across it every SHEEN_EVERY seconds. Windows only; pure ctypes + numpy, nothing leaves the computer.
 """
@@ -23,7 +23,7 @@ K = 3  # supersampling for smooth edges
 # each state has its own colour: the ball is rose at rest, and its hue turns for every state (degrees round the colour wheel)
 HUES = {"idle": 0, "listening": -147, "thinking": 53, "doing": 148, "speaking": -72, "error": 13, "waking": 90}
 BASE = {"thinking": "working", "doing": "working", "waking": "working", "speaking": "idle"}  # which animation each state plays
-CHAT_USER, CHAT_EMBER = (150, 205, 255), (255, 170, 190)  # the bubble: your words blue, Ember's words rose
+CHAT_USER, CHAT_EMBER = (150, 205, 255), (255, 170, 190)  # the bubble: your words blue, Nora's words rose
 STEP_COL = {"done": (120, 150, 125), "doing": (255, 236, 190), "todo": (190, 175, 165), "failed": (255, 120, 120)}
 
 u, g = ctypes.windll.user32, ctypes.windll.gdi32
@@ -437,7 +437,7 @@ class Ball:
         return canvas.tobytes()
 
     def _tray(self, hwnd) -> None:
-        """A tray icon, so Ember can be quit from the taskbar even when the ball is hidden. Right-click: Quit Ember."""
+        """A tray icon, so Nora can be quit from the taskbar even when the ball is hidden. Right-click: Quit Nora."""
         try:
             class NID(ctypes.Structure):
                 _fields_ = [("cbSize", wintypes.DWORD), ("hWnd", wintypes.HWND), ("uID", wintypes.UINT), ("uFlags", wintypes.UINT),
@@ -455,7 +455,7 @@ class Ball:
             if not icon:
                 icon = ctypes.windll.shell32.ExtractIconW(None, sys.executable, 0) or u.LoadIconW(None, 32512)
             nid = NID(); nid.cbSize = ctypes.sizeof(NID); nid.hWnd = hwnd; nid.uID = 1; nid.uFlags = 0x7  # MESSAGE | ICON | TIP
-            nid.uCallbackMessage = 0x8001; nid.hIcon = icon; nid.szTip = "Ember (right-click to quit)"
+            nid.uCallbackMessage = 0x8001; nid.hIcon = icon; nid.szTip = "Nora (right-click to quit)"
             self._nid = nid
             self.tray_ok = bool(ctypes.windll.shell32.Shell_NotifyIconW(0, ctypes.byref(nid)))  # NIM_ADD
         except Exception:
@@ -505,7 +505,7 @@ class Ball:
                 return 0
             if (msg == 0x0205 or (msg == 0x8001 and lp == 0x0205)) and self.on_quit:  # right-click on the ball or on the tray icon: a one-item menu
                 menu = u.CreatePopupMenu()
-                u.AppendMenuW(menu, 0, 1, "Quit Ember")
+                u.AppendMenuW(menu, 0, 1, "Quit Nora")
                 pt = wintypes.POINT()
                 u.GetCursorPos(ctypes.byref(pt))
                 u.SetForegroundWindow(hwnd)  # a popup menu only closes when you click away if its owner was in front

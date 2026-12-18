@@ -1,4 +1,4 @@
-﻿"""Ember, web-style UI (pywebview + HTML/CSS). Run with the Freefall venv: pythonw ember_web.py"""
+﻿"""Nora, web-style UI (pywebview + HTML/CSS). Run with the Freefall venv: pythonw ember_web.py"""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from freefall.audio.refine import polish
 HERE = Path(__file__).resolve().parent
 
 
-_FILLER = re.compile(r"\b(?:um+|uh+|erm|you know|hey|please|ok(?:ay)?|ember|amber|can you|could you|would you|will you|for me|go ahead and|i want you to|i want to|i need you to|just)\b[,.]?\s*", re.I)
+_FILLER = re.compile(r"\b(?:um+|uh+|erm|you know|hey|please|ok(?:ay)?|ember|amber|nora|norah|can you|could you|would you|will you|for me|go ahead and|i want you to|i want to|i need you to|just)\b[,.]?\s*", re.I)
 _MULTI = re.compile(r"\b(?:then|after that|afterwards|also|next|first)\b|;", re.I)
 _SEARCH = re.compile(r"(?:(?:open|launch|start)\s+(?:google\s+)?(?:chrome|browser|edge|firefox)?\s*(?:and|then)?\s*)?"
                      r"(?:search(?:\s+for)?|google|look\s+up)\s+(.+)", re.I)
@@ -42,7 +42,7 @@ _SITES = {"github": "https://github.com", "youtube": "https://www.youtube.com", 
           "google": "https://www.google.com", "chatgpt": "https://chatgpt.com", "reddit": "https://www.reddit.com",
           "linkedin": "https://www.linkedin.com", "instagram": "https://www.instagram.com", "twitter": "https://x.com",
           "whatsapp": "https://web.whatsapp.com", "netflix": "https://www.netflix.com", "amazon": "https://www.amazon.in"}
-_SITE = re.compile(r"(?:open|go to|launch|show|take me to)\s+(?:the\s+|my\s+)?(" + "|".join(_SITES) + r")(?:\s+(profile|page|website|site|account|home(?:page)?))?", re.I)
+_SITE = re.compile(r"(?:open|go to|launch|show|take me to)\s+(?:the\s+|my\s+)?(" + "|".join(_SITES) + r")(?:\s+(?:on the\s+|in the\s+)?(?:\.com|dot com|web version|web|(profile|page|website|site|account|home(?:page)?)))?", re.I)
 
 
 # Pages inside GitHub that need no username (the signed-in account is used), and search boxes of big sites.
@@ -125,9 +125,11 @@ def _screen_b64():
         return None
 
 
-_CHAT_SYS = ("You are Ember, a warm, quick voice assistant on the user's Windows PC. Talk like a friendly chatbot: answer questions, chat, explain, give opinions. "
+_CHAT_SYS = ("You are Nora, a warm, quick voice assistant on the user's Windows PC. Talk like a friendly chatbot: answer questions, chat, explain, give opinions. "
              "Reply in one to three short spoken sentences, plain words, no lists, no markdown, no emojis. If they want you to do something on the computer, "
-             "say you can do it and ask them to say the task.")
+             "say you can do it and ask them to say the task. What you can really do on this PC: open apps and websites, type text, press keys, scroll, search, draw simple shapes in Paint, "
+             "and message an existing chat on WhatsApp or Instagram. You cannot set timers, alarms or reminders, make calls, or remember things between days. Never claim anything else. "
+             "If you are not sure you did something, say so.")
 
 
 def _pretty(task):
@@ -161,7 +163,7 @@ def _top_windows():
                 found[int(h)] = b.value
         return True
     u.EnumWindows(cb(each), 0)
-    return {h: s for h, s in found.items() if s not in ("Program Manager", "Ember")}
+    return {h: s for h, s in found.items() if s not in ("Program Manager", "Nora")}
 
 
 def _close_windows(handles):
@@ -185,8 +187,8 @@ def _media(part):
     return None
 
 
-_DRAW = re.compile(r"(?:please\s+)?(?:draw|sketch|paint)\s+(?:me\s+)?(?:a|an|the|some)?\s*(circle|ball|sun|square|box|rectangle|triangle|star|house|home|line|heart|smiley|smile|face|spiral|flower)s?(?:\s+(?:in|on|with)\s+.*)?", re.I)
-_SHAPE = {"ball": "circle", "sun": "circle", "box": "square", "home": "house", "smile": "smiley", "face": "smiley"}
+_DRAW = re.compile(r"(?:please\s+)?(?:draw|sketch|paint)\s+(?:me\s+)?(?:a|an|the|some)?\s*(circle|ball|sun|moon|tree|cloud|car|square|box|rectangle|triangle|star|house|home|line|heart|smiley|smile|face|spiral|flower)s?(?:\s+(?:in|on|with)\s+.*)?", re.I)
+_SHAPE = {"ball": "circle", "box": "square", "home": "house", "smile": "smiley", "face": "smiley"}
 
 
 def _shape_points(shape, cx, cy, r):
@@ -224,6 +226,23 @@ def _shape_points(shape, cx, cy, r):
     if shape == "smiley":
         arc = poly([(cx + r * 0.5 * math.cos(math.radians(a)), cy + r * 0.05 + r * 0.5 * math.sin(math.radians(a))) for a in range(20, 161, 6)], close=False)
         return [circle(cx, cy, r), circle(cx - r * 0.35, cy - r * 0.3, r * 0.08, 12), circle(cx + r * 0.35, cy - r * 0.3, r * 0.08, 12), arc]
+    if shape == "sun":
+        rays = [seg((cx + r * 0.62 * math.cos(a), cy + r * 0.62 * math.sin(a)), (cx + r * math.cos(a), cy + r * math.sin(a)), 4) for a in [2 * math.pi * i / 12 for i in range(12)]]
+        return [circle(cx, cy, r * 0.45)] + rays
+    if shape == "moon":
+        out = [(cx + r * 0.8 * math.cos(math.radians(a)), cy + r * 0.8 * math.sin(math.radians(a))) for a in range(40, 321, 5)]
+        inner = [(cx + r * 0.35 + r * 0.65 * math.cos(math.radians(a)), cy + r * 0.65 * math.sin(math.radians(a))) for a in range(300, 59, -5)]
+        return [poly(out + inner)]
+    if shape == "tree":
+        return [poly([(cx - r * 0.12, cy + r), (cx - r * 0.12, cy + r * 0.2), (cx + r * 0.12, cy + r * 0.2), (cx + r * 0.12, cy + r)], close=False),
+                circle(cx, cy - r * 0.3, r * 0.6, 48)]
+    if shape == "cloud":
+        return [circle(cx - r * 0.5, cy + r * 0.1, r * 0.4, 32), circle(cx, cy - r * 0.15, r * 0.5, 36), circle(cx + r * 0.55, cy + r * 0.1, r * 0.4, 32),
+                seg((cx - r * 0.5, cy + r * 0.5), (cx + r * 0.55, cy + r * 0.5))]
+    if shape == "car":
+        return [poly([(cx - r * 1.1, cy + r * 0.3), (cx - r * 1.1, cy - r * 0.1), (cx - r * 0.5, cy - r * 0.15), (cx - r * 0.25, cy - r * 0.6), (cx + r * 0.5, cy - r * 0.6),
+                      (cx + r * 0.75, cy - r * 0.15), (cx + r * 1.1, cy - r * 0.1), (cx + r * 1.1, cy + r * 0.3)]),
+                circle(cx - r * 0.55, cy + r * 0.3, r * 0.22, 24), circle(cx + r * 0.55, cy + r * 0.3, r * 0.22, 24)]
     if shape == "flower":
         return [circle(cx, cy - r * 0.3, r * 0.15, 16)] + [circle(cx + r * 0.45 * math.cos(a), cy - r * 0.3 + r * 0.45 * math.sin(a), r * 0.28, 24) for a in [2 * math.pi * i / 6 for i in range(6)]] + [seg((cx, cy + r * 0.2), (cx, cy + r))]
     return []
@@ -308,7 +327,49 @@ _SELF = r"(?:myself|my\s*self|me)"
 _SEP = r"\s*(?::|,|\bsaying\b|\bthat says\b|\bthat\b)\s*"
 
 
-_OPEN_FIRST = re.compile(r"^(?:please\s+)?(?:open|launch|start|go to)\s+(?:the\s+)?(?:google\s+)?(chrome|browser|instagram|insta|whatsapp)\s*(?:browser)?(?:\s*(?:,|\.|and then|and|then))+\s*", re.I)
+_ROUTE_SYS = """You are Nora, a voice assistant on a Windows PC. Decide whether the user wants a conversation or wants something done on the computer.
+Output ONLY JSON.
+Conversation, a question, advice, a joke, facts, maths, anything you can simply answer in words: {"kind": "chat"} (only use "do" when something must happen on the screen)
+Something to do: {"kind": "do", "say": "...", "steps": ["..."], "done": "..."}
+- say: one short friendly sentence in the first person, present tense, about what you are about to do ("Sure, I'll draw a sun in Paint.").
+- done: one short sentence in the past tense saying what you did ("I drew a sun in Paint.").
+- steps: in order, only these forms:
+  open <app or website>
+  draw <circle|square|rectangle|triangle|star|heart|house|smiley|sun|moon|tree|cloud|car|flower|spiral|line>
+  type "<exact text>"
+  search <words> on <youtube|google|github|amazon|reddit|linkedin>
+  scroll down | scroll up
+  press <key>
+  message <person or myself> on <whatsapp|instagram>: <text>
+  open <app>, then draw <shape> when no drawing app is open yet
+  or, for anything else that needs the screen, one short imperative sentence.
+Use the open windows: if the app the user needs is already open, do not open it again. Never add steps the user did not ask for. Never invent a person or a text to send. Keep the user's own words for text."""
+
+
+def route(raw, timeout=25.0):
+    """Ask the local model what the user wants: {"kind": "chat"} or {"kind": "do", "say", "steps", "done"}. None when it cannot tell (the old rules then decide)."""
+    import json
+    import urllib.request
+
+    body = {"model": "glide-qwen", "stream": False, "format": "json", "keep_alive": -1,
+            "messages": [{"role": "system", "content": _ROUTE_SYS}, {"role": "user", "content": raw + "\n\n(Windows open now: " + "; ".join(t[:40] for t in list(_top_windows().values())[:12]) + ")"}],
+            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 260}}
+    for _ in range(2):  # one retry: the model sometimes returns broken JSON
+        try:
+            req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.loads(json.loads(r.read())["message"]["content"])
+            if d.get("kind") == "chat":
+                return {"kind": "chat"}
+            steps = [" ".join(s.split()) for s in d.get("steps", []) if isinstance(s, str) and s.strip()][:8]
+            if d.get("kind") == "do" and steps:
+                return {"kind": "do", "steps": steps, "say": str(d.get("say", ""))[:160], "done": str(d.get("done", ""))[:160]}
+        except Exception:
+            pass
+    return None
+
+
+_OPEN_FIRST = re.compile(r"^(?:please\s+)?(?:open|launch|start|go to)\s+(?:the\s+)?(?:google\s+)?(chrome|browser|instagram|insta|whatsapp)\s*(?:browser|web(?: version)?|on the web|dot com|\.com)?(?:\s*(?:,|\.|and then|and|then))*\s*", re.I)
 
 
 def chat_plan(raw):
@@ -405,14 +466,14 @@ def _chrome_titles():
 _STATUS = re.compile(r"what(?:'s| is| are you| you)? (?:are )?(?:you )?(?:doing|working on)|any progress|how far|are you (?:done|finished)|status", re.I)
 _QUIT = re.compile(r"(?:please\s+)?(?:quit|exit|shut\s*down|turn\s*off|goodbye|bye(?:\s+bye)?)(?:\s+(?:now|please|yourself|completely|for\s+now))*", re.I)
 _YES = re.compile(r"(?:yes|yeah|yep|yup|sure|ok|okay|send|send it|close|close it|close the tab|go ahead|please)[ .!,]*", re.I)
-# "Hey Ember" (the speech model also writes it as Amber / Emma); a bare "Ember, ..." works too
-# Speech recognition spells her name many ways (Ember, Amber, Imbo, Emba, Umber, Em-ber ...). Her name anywhere in what you say wakes her,
+# "Hey Nora" (the speech model also writes it as Amber / Emma); a bare "Nora, ..." works too
+# Speech recognition spells her name many ways (Nora, Amber, Imbo, Emba, Umber, Em-ber ...). Her name anywhere in what you say wakes her,
 # with or without "hey": the words around it become the order. Only words of the right shape count, so "email", "member" or "number" do not.
 _NAME_TOK = re.compile(r"^(?=.{4,}$)(?:[aeiou]m+[bp][aeiouy]{0,2}[rl]?h?s?|emm(?:a|er|ar)|mber)$", re.I)
 _GREET_WORDS = {"hey", "hay", "hi", "hello", "okay", "ok", "yo", "ay", "oh"}
 
 
-WAKE = {"name": "ember"}  # her wake word; changeable in Settings (saved in %LOCALAPPDATA%\Ember\wake.txt)
+WAKE = {"name": "nora"}  # her wake word; changeable in Settings (saved in %LOCALAPPDATA%\Ember\wake.txt)
 _COMMAND_START = {"open", "close", "play", "stop", "pause", "scroll", "type", "search", "go", "message", "send", "click", "show", "take", "turn", "launch",
                   "start", "write", "find", "help", "minimize", "maximize", "volume", "mute", "next", "previous", "listen", "wake", "quit", "exit"}
 
@@ -443,6 +504,8 @@ def _name_like(c):
     if WAKE["name"] == "ember":
         return bool(_NAME_TOK.match(c))
     import difflib
+    if WAKE["name"] == "nora" and c in ("norah", "noora", "nara", "nor", "nora's"):  # how the speech model sometimes writes it
+        return True
     return len(c) >= 3 and difflib.SequenceMatcher(None, c, WAKE["name"]).ratio() >= 0.78
 
 
@@ -463,11 +526,11 @@ def wake_split(text):
 _GREET = ["Hey, how can I help you today?", "Hi! What can I do for you?", "Hello! How can I help?", "Yes? I'm listening.", "Hey! What can I do?", "Hi there. What's up?",
           "I'm here. What do you need?", "Hi! Go ahead."]
 _STOCK = _GREET + ["Done.", "On it.", "Sent.", "Stopped.", "Done. Close the tab?", "Typed. Should I send it?", "You are not logged in.",
-          "That did not work.", "Hi, I'm Ember.", "That did not finish. Tell me what to do next.", "I could not find that app. Say its name again.", "Okay, I'll do that next.", "Nothing right now.", "One moment.", "Goodbye."]
+          "That did not work.", "Hi, I'm Nora.", "That did not finish. Tell me what to do next.", "I could not find that app. Say its name again.", "Okay, I'll do that next.", "Nothing right now.", "One moment.", "Goodbye."]
 
 
 def _spoken(text):
-    """What Ember says aloud for a line shown on screen. Speech takes ~4 s to make on this CPU, so she says short stock
+    """What Nora says aloud for a line shown on screen. Speech takes ~4 s to make on this CPU, so she says short stock
     lines that were made ahead of time and play instantly; the full wording stays in the log."""
     if text in _STOCK:
         return text
@@ -532,6 +595,8 @@ class Core:
         threading.Thread(target=self._hotkeys, daemon=True).start()
         self.steps, self.plan_title, self._noretry = [], "", False
         self.type_refused = ""
+        self.model_say = self.model_done = ""  # what the model wrote to say before / after a task
+        self.opened_at = 0.0  # when she last opened an app by name
         self.chat_retry = None  # (app, person, body, time) of a message that is waiting for you to name the browser
         self.bubble_items, self.bubble_until, self.waking = [], 0.0, False
         self.barge_on, self.barge, self.cut_chat, self.interrupted, self.preroll = False, None, False, "", []
@@ -549,7 +614,7 @@ class Core:
         self.last_active = time.time()  # last time you spoke or gave a task: 5 minutes of nothing unloads the model from the GPU
         self.idle_unload = 300.0
         self.draft_open = False  # a WhatsApp draft is waiting for your 'send'
-        self.tab_open = False  # a page Ember opened is waiting for 'close it'
+        self.tab_open = False  # a page Nora opened is waiting for 'close it'
         self.discard = False  # the listening that a double-click started is thrown away
         self.change = ""  # a changed request heard while a task was running
         self.task_done = threading.Event()
@@ -567,7 +632,7 @@ class Core:
         self.wake_on, self.quiet_until, self.asked_at = True, 0.0, 0.0
         threading.Thread(target=self.hotword, daemon=True).start()
         threading.Thread(target=self.setup_models, daemon=True).start()  # first run only: fetches the models that are missing
-        ember_voice.prewarm(_STOCK)  # speech is slow to make, so the usual lines are made while Ember starts
+        ember_voice.prewarm(_STOCK)  # speech is slow to make, so the usual lines are made while Nora starts
         threading.Thread(target=_cue, args=(None,), daemon=True).start()  # makes the two listening sounds ahead of time
         try:  # load the speech model now (5 s), not on your first sentence
             from freefall.audio import local_speech as _ls
@@ -809,7 +874,7 @@ class Core:
             from ctypes import wintypes
 
             u = ctypes.windll.user32
-            hwnd = u.FindWindowW(None, "Ember")
+            hwnd = u.FindWindowW(None, "Nora")
             if self.panel_open:
                 _setpos(hwnd, *self._target(*self._psize()))
                 u.keybd_event(0x12, 0, 0, 0), u.keybd_event(0x12, 0, 2, 0)  # a tap of Alt lets Windows hand us the focus
@@ -847,7 +912,7 @@ class Core:
         self.ball.flash_until = time.time() + 0.6  # wake-up flash, then the listening rings take over
         self.mic()
 
-    def set_voice(self, v):  # one voice only: Ember's own (Kokoro "Heart"); the setting was removed from the page
+    def set_voice(self, v):  # one voice only: Nora's own (Kokoro "Heart"); the setting was removed from the page
         pass
 
     def set_sheen(self, secs):
@@ -857,7 +922,7 @@ class Core:
         self.quit()
 
     def _hotkeys(self):
-        """Ctrl+Alt+Q quits Ember from anywhere."""
+        """Ctrl+Alt+Q quits Nora from anywhere."""
         try:
             import ctypes
             from ctypes import wintypes
@@ -868,7 +933,7 @@ class Core:
             msg = wintypes.MSG()
             while u.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
                 if msg.message == 0x0312 and msg.wParam == 2:
-                    self.say_log("Ember: Goodbye.")
+                    self.say_log("Nora: Goodbye.")
                     self.quit()
         except Exception:
             pass
@@ -916,7 +981,7 @@ class Core:
             from ctypes import wintypes
 
             u, g = ctypes.windll.user32, ctypes.windll.gdi32
-            hwnd = u.FindWindowW(None, "Ember")
+            hwnd = u.FindWindowW(None, "Nora")
             if self.panel_open:
                 _setpos(hwnd, *self._target(*self._psize()))
             else:
@@ -979,11 +1044,11 @@ class Core:
         if not key.startswith("sk-ant-"):
             return {"ok": False, "msg": "Paste your Anthropic API key first (it starts with sk-ant-)."}
         warn = ("Turn on Claude for hard tasks?\n\n"
-                "While it is on, what you ask Ember and screenshots of your screen are sent to Anthropic (the company behind "
+                "While it is on, what you ask Nora and screenshots of your screen are sent to Anthropic (the company behind "
                 "Claude) so a bigger model can do the task. They are not sent when it is off.\n\n"
                 "Your key stays on this PC, encrypted. Using it costs money on your Anthropic account. "
                 "A Claude chat subscription is not an API key.")
-        if not again and ctypes.windll.user32.MessageBoxW(0, warn, "Ember", 0x04 | 0x30 | 0x100 | 0x40000) != 6:  # Yes/No, warning, default No
+        if not again and ctypes.windll.user32.MessageBoxW(0, warn, "Nora", 0x04 | 0x30 | 0x100 | 0x40000) != 6:  # Yes/No, warning, default No
             return {"ok": False, "msg": "Not turned on."}
         d.mkdir(parents=True, exist_ok=True)
         (d / "claude.key").write_bytes(_dpapi(key.encode(), True))
@@ -1072,10 +1137,16 @@ class Core:
 
     def say_log(self, t):
         self.log = (self.log + [t])[-50:]
+        if (path := os.environ.get("EMBER_DEBUG_LOG")):  # off unless you set it: a plain-text copy of this log, for finding bugs
+            try:
+                with open(path, "a", encoding="utf-8") as f:
+                    f.write(f"{time.strftime('%H:%M:%S')} {t}\n")
+            except OSError:
+                pass
 
     def say(self, t, real=False):
         """`real`: say the words as written (what the model wrote). Otherwise only the ready-made short lines are spoken, for speed."""
-        self.say_log("Ember: " + t)
+        self.say_log("Nora: " + t)
         if real:
             self.add_bubble("ember", t)
         if self.speak_on and (line := t if real else _spoken(t)):
@@ -1170,10 +1241,10 @@ class Core:
             return {"ok": True, "msg": "AI link is off."}
         if self._agent:
             return {"ok": True, "msg": "AI link is already on."}
-        ask = ("Let an AI assistant on this computer send Ember tasks and read her answers?\n\n"
-               "It can only act through Ember, so her safety checks and the Stop command still apply. It needs a secret code that stays on this PC, "
+        ask = ("Let an AI assistant on this computer send Nora tasks and read her answers?\n\n"
+               "It can only act through Nora, so her safety checks and the Stop command still apply. It needs a secret code that stays on this PC, "
                "and the link works only from this computer. You can turn it off here at any time.")
-        if ctypes.windll.user32.MessageBoxW(0, ask, "Ember", 0x04 | 0x20 | 0x100 | 0x40000) != 6:  # Yes/No, default No
+        if ctypes.windll.user32.MessageBoxW(0, ask, "Nora", 0x04 | 0x20 | 0x100 | 0x40000) != 6:  # Yes/No, default No
             return {"ok": False, "msg": "AI link stays off."}
         token = secrets.token_urlsafe(24)
         d = _ember_dir(); (d / "agent.token").write_text(token)
@@ -1184,7 +1255,7 @@ class Core:
 
             def _ok(self):
                 host = (self.headers.get("Host") or "").split(":")[0]
-                return host in ("127.0.0.1", "localhost") and hmac.compare_digest(self.headers.get("X-Ember-Token", ""), token)
+                return host in ("127.0.0.1", "localhost") and hmac.compare_digest(self.headers.get("X-Nora-Token", ""), token)
 
             def _send(self, code, obj):
                 b = json.dumps(obj).encode()
@@ -1214,7 +1285,7 @@ class Core:
         return {"ok": True, "msg": "AI link is on (this PC only). Secret code is in " + str(d / "agent.token")}
 
     def make_planner(self):
-        """The installer puts the base thinking model (qwen3-vl 4B) into Ollama's folder. This turns it into Ember's own
+        """The installer puts the base thinking model (qwen3-vl 4B) into Ollama's folder. This turns it into Nora's own
         'glide-qwen' once, offline, from the recipe shipped next to the program."""
         have = core.ollama_models()
         # only ever builds from a base model that is already on this PC: it never starts a download by itself
@@ -1226,7 +1297,7 @@ class Core:
             self.set("working", "Preparing thinking model")
             r = subprocess.run([exe, "create", "glide-qwen", "-f", str(recipe)], capture_output=True, timeout=600, creationflags=0x08000000)
             if r.returncode:
-                self.say_log("Thinking model: start Ollama, then restart Ember.")
+                self.say_log("Thinking model: start Ollama, then restart Nora.")
 
     def can_think(self):
         """True when a model is ready for open-ended tasks: Claude (your key) or the offline model."""
@@ -1241,11 +1312,11 @@ class Core:
         if self.busy.locked():
             return {"ok": False, "msg": "Wait for the current task to finish."}
         ask = ("Download the offline thinking model?\n\n"
-               "Ember will download (from ollama.com):\n"
+               "Nora will download (from ollama.com):\n"
                "  - Ollama, the program that runs the model (about 2 GB) - skipped if you already have it\n"
                "  - the model itself (about 3.3 GB)\n\n"
                "It needs about 6 GB of free space and a few minutes. Afterwards hard tasks can run on this PC with no key and nothing sent anywhere.")
-        if ctypes.windll.user32.MessageBoxW(0, ask, "Ember", 0x04 | 0x20 | 0x100 | 0x40000) != 6:
+        if ctypes.windll.user32.MessageBoxW(0, ask, "Nora", 0x04 | 0x20 | 0x100 | 0x40000) != 6:
             return {"ok": False, "msg": "Not downloaded."}
         self.busy.acquire()
         threading.Thread(target=self._offline_model, daemon=True).start()
@@ -1335,7 +1406,7 @@ class Core:
             self.say_log(f"Setup problem: {exc}")
 
     def greet_then_listen(self):
-        """She answers "Hey Ember" with a short greeting (made ahead of time, so it plays at once), then starts listening.
+        """She answers "Hey Nora" with a short greeting (made ahead of time, so it plays at once), then starts listening.
         She waits for the greeting to finish so the microphone does not record her own voice."""
         t0 = time.time()
         if self.speak_on and not self.listening:
@@ -1348,12 +1419,12 @@ class Core:
             except Exception:
                 pass
             self.quiet_until = 0.0
-        if self.stopped_at > t0:  # "Hey Ember ... stop": she was stopped while greeting, so she does not start listening
+        if self.stopped_at > t0:  # "Hey Nora ... stop": she was stopped while greeting, so she does not start listening
             return self.set("idle", "Stopped")
         self.mic()
 
     def hotword(self):
-        """'Hey Ember' ear: the microphone stays open and every phrase is transcribed here on this PC (Parakeet, ~1 s).
+        """'Hey Nora' ear: the microphone stays open and every phrase is transcribed here on this PC (Parakeet, ~1 s).
         Nothing is saved or shown unless it starts with the wake word; everything else is dropped on the spot.
         shortcut: 'stop' is heard only while a slow task runs (watch_voice) and Esc twice; upgrade if quick tasks ever need it."""
         import numpy as np
@@ -1372,7 +1443,7 @@ class Core:
                         data, _ = s.read(1600)
                         level = float(np.abs(data).mean())
                         floor = level if floor is None else min(floor * 1.002 + 0.05, level) if level < floor * 2 else floor
-                        loud = level > max(110.0, floor * 3.0)  # a little more sensitive: short, quiet "Hey Ember" counts
+                        loud = level > max(110.0, floor * 3.0)  # a little more sensitive: short, quiet "Hey Nora" counts
                         if loud or seg:
                             seg.append(data.copy())
                             quiet = 0 if loud else quiet + 1
@@ -1396,12 +1467,12 @@ class Core:
             self.last_active = time.time()
             self.ensure_model()
         working = self.busy.locked() or time.time() < self.quiet_until or self.state == "working"  # a task is running, she speaks or thinks
-        if m and _QUIT.fullmatch(rest.strip(" ,.!?")):  # "Ember, quit" / "quit Ember" / "goodbye Ember": only with her name, so nothing else can quit her
+        if m and _QUIT.fullmatch(rest.strip(" ,.!?")):  # "Nora, quit" / "quit Nora" / "goodbye Nora": only with her name, so nothing else can quit her
             self.say("Goodbye.", real=True)
             threading.Timer(1.3, self.quit).start()
             return
         if is_stop(text) or (m and is_stop(rest)):
-            return self.stop() if working else None  # "Ember stop" / "stop" ends what she is doing right now
+            return self.stop() if working else None  # "Nora stop" / "stop" ends what she is doing right now
         if working:
             if m and rest:  # calling her while she works never interrupts: the new task joins the list
                 self.say_log("You: " + rest)
@@ -1417,14 +1488,14 @@ class Core:
         if m:
             self.ball.flash_until = time.time() + 0.6
             if rest:
-                return self.submit(rest)  # "Hey Ember, open Chrome" goes straight in
-            threading.Thread(target=self.greet_then_listen, daemon=True).start()  # "Hey Ember" alone: greet, then listen
+                return self.submit(rest)  # "Hey Nora, open Chrome" goes straight in
+            threading.Thread(target=self.greet_then_listen, daemon=True).start()  # "Hey Nora" alone: greet, then listen
         if (self.draft_open or self.tab_open or self.close_open) and time.time() - self.asked_at < 20 and _YES.fullmatch(text):
             self.submit(text)  # a plain "yes" to her question, but only for 20 s so a stray word never sends anything later
 
     def follow_up(self):
         """She keeps listening for your next words once her own line has finished (the conversation goes on without her name).
-        Quiet for 12 seconds and she goes back to waiting for 'Hey Ember'."""
+        Quiet for 12 seconds and she goes back to waiting for 'Hey Nora'."""
         if not self.stay_on or self._following:
             return
         self._following = True
@@ -1473,7 +1544,7 @@ class Core:
             self.submit(self.queue.pop(0))
 
     def watch_voice(self, done):
-        """While a task runs, listen for 'Ember stop' or a change of mind ('no, don't open WhatsApp, open Instagram').
+        """While a task runs, listen for 'Nora stop' or a change of mind ('no, don't open WhatsApp, open Instagram').
         The microphone is open only while a slow task runs; audio is transcribed here on this PC and never saved."""
         try:
             import numpy as np
@@ -1554,7 +1625,7 @@ class Core:
                     if img:
                         msgs[-1]["images"] = [img]
                 req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps({
-                    "model": model, "stream": True, "keep_alive": -1, "options": {"num_predict": 220, "temperature": 0.7, "num_ctx": 4096},
+                    "model": model, "stream": True, "keep_alive": -1, "options": {"num_predict": 220, "temperature": 0.7, "num_ctx": 8192},  # 8192 like the model file and the warm-up: another size makes Ollama reload the model (11 s)
                     "messages": msgs}).encode(), {"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=60) as r:
                     for line in r:
@@ -1611,6 +1682,7 @@ class Core:
             if not self.open_by_name(m[1]):
                 self._noretry = True  # a name that is not there will not appear on a second try
                 return False, f"I could not find an app called {m[1].strip()}. Say its name again."
+            self.opened_at = time.time()
             return self.verify_open(m[1], before_fg, before_win)
         if task.startswith("@draw "):
             return self.draw(task[6:].strip()) if self.live else (True, "")
@@ -1618,6 +1690,16 @@ class Core:
             if self.live:
                 self.native(task)
             return True, ""
+        if quick and self.live and task.startswith("type ") and time.time() - self.opened_at < 45:
+            # Notepad brings back your last document, so typing right after "open Notepad" would land inside your own file: new blank tab first
+            fg, _ = _uia.foreground()
+            if fg and "notepad" in fg.lower():
+                _press(["control", "n"])
+                time.sleep(0.9)
+            got = _uia.focused_text()
+            if got is not None and got.strip():
+                self._noretry = True
+                return False, "The page that is open already has text in it, so I did not type into it."
         if quick and self.live:
             done = self.native(task)  # called once: typing is not repeatable
             if done:
@@ -1643,11 +1725,30 @@ class Core:
                 return False, "The text did not appear in the box."
         return True, ""
 
+    def _canvas_used(self, r):
+        """True when the middle of the window already has drawn lines (dark pixels on the white canvas). Looked at in memory, nothing is saved."""
+        try:
+            import numpy as np
+            from PIL import ImageGrab
+
+            a = np.asarray(ImageGrab.grab((r.left, r.top, r.right, r.bottom)).convert("L"))
+            H, W = a.shape
+            return float((a[int(H * 0.25):int(H * 0.88), int(W * 0.25):int(W * 0.75)] < 90).mean()) > 0.003
+        except Exception:
+            return False
+
     def draw(self, shape):
         """Draw a shape with the mouse, only in a drawing app that is in front (Paint, Whiteboard, Sketchpad). Esc twice / stop cuts it short."""
         import ctypes
         from ctypes import wintypes
 
+        _DRAWWIN = r"paint|whiteboard|sketch|draw|canvas|krita|gimp|photopea|excalidraw|tldraw"
+        fg0, _ = _uia.foreground()
+        if not re.search(_DRAWWIN, fg0 or "", re.I):  # one is open but behind: bring it forward
+            for h, title in _top_windows().items():
+                if re.search(_DRAWWIN, title, re.I) and not re.search(r"claude|nora|chrome|code", title, re.I):
+                    ctypes.windll.user32.SetForegroundWindow(h)
+                    break
         for _ in range(20):  # a drawing app just opened may need a moment to come to the front
             fg, _ = _uia.foreground()
             if re.search(r"paint|whiteboard|sketch|draw|canvas|krita|gimp|photopea|excalidraw|tldraw", fg or "", re.I):
@@ -1660,24 +1761,48 @@ class Core:
         hwnd = user.GetForegroundWindow()
         r = wintypes.RECT()
         user.GetWindowRect(hwnd, ctypes.byref(r))
+        if self._canvas_used(r):  # she looks at the canvas first: never draw over a picture that is already there
+            if not re.search(r"paint", fg or "", re.I):
+                self._noretry = True
+                return False, "There is already a drawing on this canvas, so I did not draw over it. Clear it or open a new page and ask again."
+            before = set(_top_windows())
+            os.startfile("mspaint")  # another Paint window, blank; the first one is left as it is
+            for _ in range(40):
+                time.sleep(0.25)
+                new = [x for x, tt in _top_windows().items() if x not in before and "paint" in tt.lower()]
+                if new:
+                    user.SetForegroundWindow(new[0])
+                    time.sleep(0.8)
+                    hwnd = user.GetForegroundWindow()
+                    user.GetWindowRect(hwnd, ctypes.byref(r))
+                    break
+            else:
+                self._noretry = True
+                return False, "There is already a drawing here and I could not open a new Paint window, so I did not draw over it."
         w, h = r.right - r.left, r.bottom - r.top
         cx, cy, rad = r.left + w // 2, r.top + int(h * 0.58), int(min(w * 0.45, h * 0.35) / 1.6)
         strokes = _shape_points(shape, cx, cy, rad)
         if not strokes:
             return False, f"I do not know how to draw a {shape} yet."
+        sw, sh = user.GetSystemMetrics(0), user.GetSystemMetrics(1)
+
+        def move(x, y):  # an absolute mouse-move event, so the app sees a real drag (SetCursorPos alone sends none while a button is held)
+            user.mouse_event(0x8001, int(x * 65535 / (sw - 1)), int(y * 65535 / (sh - 1)), 0, 0)
+
         for pts in strokes:
             if self.stop_flag.is_set():
                 break
-            user.SetCursorPos(*pts[0])
-            time.sleep(0.05)
+            move(*pts[0])
+            time.sleep(0.08)
             user.mouse_event(0x0002, 0, 0, 0, 0)  # left button down
+            time.sleep(0.04)
             for x, y in pts[1:]:
                 if self.stop_flag.is_set():
                     break
-                user.SetCursorPos(x, y)
-                time.sleep(0.006)
+                move(x, y)
+                time.sleep(0.012)
             user.mouse_event(0x0004, 0, 0, 0, 0)  # left button up
-            time.sleep(0.05)
+            time.sleep(0.08)
         return True, ""
 
     def verify_open(self, name, before_fg, before_win):
@@ -1727,12 +1852,32 @@ class Core:
             self.set("idle", "Not sent")
             self.follow_up()
             return self.say("Tell me who and what, like: message Rahul on Instagram, colon, I will be late. For yourself: message myself hi.", real=True)
-        if not wa and not quick and not _ACTION.match(" ".join(_FILLER.sub("", raw).split())) and (self.can_think() or core.ollama_models()):
+        self.model_say = self.model_done = ""
+        self._bg = {}
+        if quick and not exact and "glide-qwen:latest" in core.ollama_models():  # the fast path starts at once; the model writes her closing line meanwhile
+            threading.Thread(target=lambda: self._bg.update(r=route(raw)), daemon=True).start()
+        if not wa and not quick and "glide-qwen:latest" in core.ollama_models():
+            self.set("working", "Understanding")
+            rt = route(raw)  # any wording: the model decides between talking and doing, then writes what she says
+            if rt and rt["kind"] == "chat":
+                return self.chat(raw)
+            if rt:
+                steps = []
+                for s in rt["steps"]:
+                    steps += fast_tasks(s) or [s]
+                for s in rt["steps"]:  # a message step goes to the exact-chat flow, which opens the app itself
+                    if re.match(r"message\b", s, re.I) and (mp := chat_plan(s if re.search(r"\bon (?:whatsapp|instagram)", s, re.I) else s + " on whatsapp")):
+                        wa = mp
+                if not wa:
+                    tasks, self.model_say, self.model_done = steps, rt["say"], rt["done"]
+                else:
+                    self.model_done = rt["done"]
+        if not wa and not tasks and not quick and not _ACTION.match(" ".join(_FILLER.sub("", raw).split())) and (self.can_think() or core.ollama_models()):
             return self.chat(raw)  # not a task: just talk, like any chatbot
         if not wa and not quick and not self.can_think():  # nothing to think with yet: say how to fix it instead of failing
             self.set("idle", "Needs a model")
             return self.say("I need a thinking model for that. Open settings, then add your Claude key or download the offline model.")
-        if not quick:  # a task that takes a while also listens for 'Ember stop' and for changes
+        if not quick:  # a task that takes a while also listens for 'Nora stop' and for changes
             threading.Thread(target=self.watch_voice, args=(self.task_done,), daemon=True).start()
         if wa:
             if wa[0] == "unsupported":
@@ -1741,8 +1886,10 @@ class Core:
             return self.message_chat(*wa)
         svc = None
         tasks = tasks or (refine(raw) if "glide-qwen:latest" in core.ollama_models() else [raw])
-        if not quick:  # no spoken readback and no waiting: she starts at once and speaks when it is done (speaking costs the CPU the model needs)
-            self.say_log("Ember: " + readback(tasks))
+        if self.model_say:
+            self.say(self.model_say, real=True)  # her own words, as the model wrote them
+        elif not quick:  # no spoken readback and no waiting: she starts at once and speaks when it is done (speaking costs the CPU the model needs)
+            self.say_log("Nora: " + readback(tasks))
         self.steps = [{"text": _pretty(x), "state": "todo", "task": x} for x in tasks]  # the step list the task page shows
         self.plan_title, self.plan_done = raw, False
         multi = len(self.steps) > 1
@@ -1756,7 +1903,7 @@ class Core:
             self._noretry = False
             ok, why = self.run_step(st["task"], quick)
             if not ok and not self.stop_flag.is_set() and not self._noretry:  # one more try before giving up
-                self.say_log(f"Ember: step {i + 1} did not work ({why}); trying once more")
+                self.say_log(f"Nora: step {i + 1} did not work ({why}); trying once more")
                 ok, why = self.run_step(st["task"], quick, again=True)
             if self.stop_flag.is_set():
                 return self.finish_steps("Stopped")
@@ -1775,8 +1922,12 @@ class Core:
             self.show_page(2.0)  # last look: every step struck through and "Done", then it shrinks back into the ball
         self.finish_steps(None)
         self.set("idle", "Done")
+        bg = self._bg.get("r")
+        if not self.model_done and bg and bg.get("kind") == "do" and bg.get("done"):
+            self.model_done = bg["done"]  # her own words for the end, if the model had them ready
+        done = self.model_done or "Done."
         if self.queue:  # more tasks are waiting: ask once, after the last one
-            return self.say("Done.")
+            return self.say(done, real=bool(self.model_done))
         if any(x.startswith("open") for x in tasks):
             time.sleep(0.4)  # slow apps need a moment to show their window
         opened = {h: s for h, s in _top_windows().items() if h not in (self.before or {})}
@@ -1785,11 +1936,11 @@ class Core:
             self.close_hwnds, self.close_open, self.asked_at = list(opened), True, time.time()
             names = [s.split(" - ")[-1][:30] for s in opened.values()]
             what = names[0] if len(names) == 1 else f"those {len(names)} windows"
-            return self.say(f"Done. Want me to close {what}?")
+            return self.say(f"{done} Want me to close {what}?", real=bool(self.model_done))
         if quick and any(t.startswith('open "https://') for t in tasks):
             self.tab_open, self.asked_at = True, time.time()
-            return self.say("Done. Want me to close the tab?")
-        self.say("Done.")
+            return self.say(f"{done} Want me to close the tab?", real=bool(self.model_done))
+        self.say(done, real=bool(self.model_done))
 
     def _wait(self, secs):
         """Sleep, but wake at once on Stop. True when it was stopped."""
@@ -1855,7 +2006,7 @@ class Core:
             ctypes_u.SetForegroundWindow(win.NativeWindowHandle)
             if not step(1):
                 return self.finish_steps("Stopped")
-            titles = ec.scan(app, win, self.stop_flag.is_set)
+            titles = ec.scan(app, win, self.stop_flag.is_set, want=person or "")
             own = ec.own_name(app, win)
             verdict, found = ec.classify(app, person or "", person is None, titles, own)
             if self.stop_flag.is_set():
@@ -1905,7 +2056,7 @@ class Core:
             self.plan_done = True
             self.show_page(2.0)
             self.set("idle", "Sent")
-            self.say(f"Sent to {label}." if person else "Sent.", real=True)
+            self.say(self.model_done or (f"Sent to {label}." if person else "Sent."), real=True)
             self.finish_steps(None)
 
     _OWN_HOSTS = None
@@ -1928,7 +2079,7 @@ class Core:
                 self.type_refused = "The window I clicked in is not in front, so I did not type."
                 return False
         title = _uia.foreground()[0] or ""
-        if any(x in title for x in ("Claude", "Ember")):  # never type into the assistant apps themselves
+        if any(x in title for x in ("Claude", "Nora")):  # never type into the assistant apps themselves
             self.type_refused = "That is not the app you asked me to type in."
             return False
         if _uia.focus_kind() != "ok":
@@ -1987,7 +2138,7 @@ class Core:
 
     def run_client(self, task, instant=False):
         """Run one task. `instant` tasks (open, press, type, scroll) are finished the moment the action reports ok, so
-        Ember does not wait for the client to wind down (apps it opened can keep it running for a long time)."""
+        Nora does not wait for the client to wind down (apps it opened can keep it running for a long time)."""
         if not core.port_open():
             self.brain.start(self.provider)
         cmd = [str(core.CLIENT), "--brain", core.BRAIN_URL, "--text", task, "--mode", "drive" if self.live else "dry-run",
@@ -2128,21 +2279,21 @@ def _dpapi(data, protect):
 
 
 def ask_permission():
-    """First start only: say plainly what Ember does and get a yes. Nothing runs (no microphone, no clicking) before it.
+    """First start only: say plainly what Nora does and get a yes. Nothing runs (no microphone, no clicking) before it.
     The answer is remembered as an empty marker file; no personal data is stored."""
     import ctypes
 
     mark = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Ember" / "allowed"
     if mark.exists():
         return True
-    text = ("Ember needs your OK before she starts.\n\n"
-            "If you allow it, Ember will:\n"
+    text = ("Nora needs your OK before she starts.\n\n"
+            "If you allow it, Nora will:\n"
             "  - listen through your microphone for \"Hey Ember\" (she only reacts to her name; nothing is saved or sent)\n"
             "  - look at your screen when you ask her to do something\n"
             "  - use your mouse and keyboard to open apps, search and type for you\n\n"
-            "Everything runs on this PC. Say \"Ember stop\" or press Esc twice to stop her at any time.\n\n"
-            "Allow Ember?")
-    if ctypes.windll.user32.MessageBoxW(0, text, "Ember", 0x04 | 0x20 | 0x40000) != 6:  # Yes/No, question icon, always on top
+            "Everything runs on this PC. Say \"Nora stop\" or press Esc twice to stop her at any time.\n\n"
+            "Allow Nora?")
+    if ctypes.windll.user32.MessageBoxW(0, text, "Nora", 0x04 | 0x20 | 0x40000) != 6:  # Yes/No, question icon, always on top
         return False
     mark.parent.mkdir(parents=True, exist_ok=True)
     mark.write_text("allowed")
@@ -2153,7 +2304,7 @@ def main():
     if not ask_permission():
         return
     core_ = Core()
-    w = webview.create_window("Ember", str(HERE / "ember_ui.html"), js_api=Api(core_), width=470, height=520, x=533, y=0, hidden=True,
+    w = webview.create_window("Nora", str(HERE / "ember_ui.html"), js_api=Api(core_), width=470, height=520, x=533, y=0, hidden=True,
                               frameless=True, on_top=True, transparent=True, easy_drag=False, resizable=False, shadow=False, min_size=(100, 30))
     core_.window = w
     from ember_ball import Ball

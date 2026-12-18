@@ -1,4 +1,4 @@
-﻿"""Ember: a small always-on-top orb at the top-middle edge of the screen.
+﻿"""Nora: a small always-on-top orb at the top-middle edge of the screen.
 
 Click the orb for the panel (type or speak a task, pick a model, mute, stop).
 Run with the Freefall venv:  python ember_app.py  [--selftest]
@@ -113,7 +113,7 @@ class Brain:
         shutil.rmtree(self.data, ignore_errors=True)
 
 
-class Ember:
+class Nora:
     def __init__(self) -> None:
         self.q: queue.Queue = queue.Queue()
         self.brain = Brain()
@@ -131,7 +131,7 @@ class Ember:
         self.job_lock = threading.Lock()
         atexit.register(self.brain.cleanup)
         self.phase = 0.0
-        self.status_text = "Ember"
+        self.status_text = "Nora"
 
         r = self.root = tk.Tk()
         r.overrideredirect(True)
@@ -208,7 +208,7 @@ class Ember:
         self.bcv = tk.Canvas(b, width=self.W, height=60, bg=KEY, highlightthickness=0)
         self.bcv.pack()
         self.entry = tk.Entry(self.bcv, bg="#14110e", fg="#f3e9dc", insertbackground="#f3e9dc", relief="flat", font=("Segoe UI", 11))
-        self.hint = "Ask Ember to do anything"
+        self.hint = "Ask Nora to do anything"
         self.entry.insert(0, self.hint)
         self.entry.configure(fg="#7d7165")
         self.entry.bind("<FocusIn>", self.hint_off)
@@ -252,7 +252,7 @@ class Ember:
             y += 14
         if self.confirm_text:
             y += 8
-            c.create_text(22, y + 4, text=("Ember wants to: " + self.confirm_text)[:60], fill="#e8dccf", font=("Segoe UI", 9), anchor="w")
+            c.create_text(22, y + 4, text=("Nora wants to: " + self.confirm_text)[:60], fill="#e8dccf", font=("Segoe UI", 9), anchor="w")
             for i, (label, fill, yes) in enumerate((("Allow", "#c46a1d", True), ("Don't allow", "#2b231d", False))):
                 x = 22 + i * 98
                 t = f"btn{i}"
@@ -269,7 +269,7 @@ class Ember:
             self.settings = None
             return
         p = self.settings = tk.Toplevel(self.root)
-        p.title("Ember settings")
+        p.title("Nora settings")
         p.attributes("-topmost", True)
         p.configure(bg="#100e0c")
         p.geometry(f"300x190+{(self.sw + self.W) // 2 - 300}+150")
@@ -289,7 +289,7 @@ class Ember:
         ttk.Checkbutton(p, text="Live (off = practice only)", variable=self.live_var,
                         command=lambda: setattr(self, "live", self.live_var.get())).pack(anchor="w", **pad)
         self.speak_var = tk.BooleanVar(value=self.speak)
-        ttk.Checkbutton(p, text="Ember speaks", variable=self.speak_var, command=self.set_speak).pack(anchor="w", **pad)
+        ttk.Checkbutton(p, text="Nora speaks", variable=self.speak_var, command=self.set_speak).pack(anchor="w", **pad)
         ttk.Label(p, text="Nothing is saved. All on this computer.", foreground="#7d7165").pack(anchor="w", **pad)
 
     def say_log(self, line: str) -> None:
@@ -304,7 +304,7 @@ class Ember:
     def set_model(self, provider: str) -> None:
         self.provider = provider
         self.status("Switching model...")
-        threading.Thread(target=lambda: (self.brain.start(provider), self.q.put(("status", "Ember"))), daemon=True).start()
+        threading.Thread(target=lambda: (self.brain.start(provider), self.q.put(("status", "Nora"))), daemon=True).start()
 
     def status(self, text: str, state: str | None = None) -> None:
         self.status_text = text
@@ -325,7 +325,7 @@ class Ember:
             self.stop_all()
             return
         if not self.busy.acquire(blocking=False):  # one task list at a time; a second request waits for Stop or the end
-            self.say_log("Ember is busy. Say stop Ember first.")
+            self.say_log("Nora is busy. Say stop Nora first.")
             return
         self.stop_flag.clear()
         threading.Thread(target=self.guarded_pipeline, args=(raw,), daemon=True).start()
@@ -337,7 +337,7 @@ class Ember:
             self.busy.release()
 
     def say(self, text: str) -> None:
-        self.q.put(("log", "Ember: " + text))
+        self.q.put(("log", "Nora: " + text))
         if self.speak:
             ember_voice.speak(text)
 
@@ -347,7 +347,7 @@ class Ember:
         tasks = refine(raw)
         line = readback(tasks)
         self.say(line)
-        for _ in range(8):  # 2 seconds to say "stop Ember" or press Stop; the readback is the only confirmation
+        for _ in range(8):  # 2 seconds to say "stop Nora" or press Stop; the readback is the only confirmation
             if self.stop_flag.is_set():
                 self.q.put(("state", "idle", "Stopped"))
                 return
@@ -549,7 +549,7 @@ def selftest() -> int:
     check("client built", CLIENT.exists())
     check("kokoro model", (KOKORO_DIR / "kokoro-v1.0.int8.onnx").exists())
     check("ollama reachable", bool(ollama_models()), str(ollama_models()))
-    t = refine("Ember, um open notepad then type hello")
+    t = refine("Nora, um open notepad then type hello")
     check("refine splits and drops the wake word", len(t) == 2 and "ember" not in t[0].lower(), str(t))
     b = Brain()
     b.start("ollama:glide-qwen")
@@ -563,4 +563,4 @@ def selftest() -> int:
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         raise SystemExit(selftest())
-    Ember().run()
+    Nora().run()
